@@ -1,0 +1,81 @@
+📋 Phase 1: Planning & Database Design (การวางแผนและออกแบบ)
+​เป้าหมาย: ออกแบบโครงสร้างข้อมูลที่ถูกต้องตามหลักบัญชีและการเงิน
+​[ ] [DB] ออกแบบตาราง Users: สำหรับเก็บข้อมูลผู้ใช้ (Id, Username, Email, PasswordHash, Role)
+​[ ] [DB] ออกแบบตาราง Wallets: สำหรับเก็บยอดเงินคงเหลือ (Id, UserId, Balance, Currency)
+
+​💡 Tips: ยอดเงิน (Balance) ในฐานข้อมูลการเงิน ควรใช้ประเภทข้อมูลเป็น Decimal (หรือ BigDecimal ใน Java) ห้ามใช้ Float/Double เด็ดขาดเพื่อป้องกันทศนิยมเพี้ยน
+​[ ] [DB] ออกแบบตาราง Transactions: สำหรับเก็บประวัติการเงิน (Id, FromWalletId, ToWalletId, Amount, Type [TRANSFER, DEPOSIT, WITHDRAW], Status [PENDING, SUCCESS, FAILED], CreatedAt)
+​[ ] [Setup] สร้างโปรเจค Spring Boot: เลือก Dependencies พื้นฐาน: Spring Web, Spring Data JPA, MySQL Driver (หรือ DB ที่เลือก), และ Lombok
+​
+
+
+🔐 Phase 2: Authentication & Security (ระบบสมาชิกและความปลอดภัย)
+​เป้าหมาย: ปกป้องระบบและระบุตัวตนของผู้ใช้ก่อนทำธุรกรรม
+​[ ] [Security] เพิ่ม Spring Security & JWT: ติดตั้งไลบรารีสำหรับจัดการ JSON Web Token
+​[ ] [Auth] ทำระบบ Register & Login:
+​สร้าง Endpoint /api/auth/register (ต้องเข้ารหัสรหัสผ่านด้วย BCryptPasswordEncoder)
+​สร้าง Endpoint /api/auth/login (ตรวจสอบรหัสผ่านและคืนค่า JWT Token กลับไป)
+​[ ] [Auth] ทำระบบ Role-Based Access: ตั้งค่าให้เฉพาะผู้ใช้ที่มี Token และสิทธิ์ที่ถูกต้องเท่านั้น ถึงจะเข้าถึง API จัดการกระเป๋าเงินได้
+​
+
+
+
+
+💸 Phase 3: Core Wallet Logic & Transactions (ระบบธุรกรรมหลัก)
+​เป้าหมาย: เขียน Logic การฝาก ถอน โอน โดยเน้นความถูกต้อง 100%
+​[ ] [Wallet] API ตรวจสอบยอดเงิน: สร้าง Endpoint /api/wallets/me เพื่อดูยอดเงินปัจจุบัน
+​[ ] [Transaction] API ฝากเงิน/ถอนเงินจำลอง: สร้าง Endpoint สำหรับปรับปรุงยอดเงินเข้า-ออกระบบ
+​[ ] [Transaction] API โอนเงิน (Transfer): สร้าง Endpoint /api/wallets/transfer รับค่า toWalletId และ amount
+​[ ] [Crucial!] เขียนระบบ ACID Transaction (@Transactional):
+​ต้องครอบฟังก์ชันการโอนเงินด้วย Annotation @Transactional ของ Spring เพื่อให้มั่นใจว่า ถ้าเงินฝั่งผู้โอนลดลง แต่ฝั่งผู้รับเกิดข้อผิดพลาด (เช่น เน็ตหลุด/DB ล่ม) ระบบต้อง Rollback (ยกเลิก) เงินกลับมาที่เดิม ทรานแซกชันต้องไม่ค้างคา
+​[ ] [Validation] ตรวจสอบเงื่อนไขการโอน (Business Logic):
+​ยอดเงินที่โอนต้องมากกว่า 0
+​ยอดเงินใน Wallet ของผู้โอนต้องมีพอ (balance >= amount)
+​ห้ามโอนเงินให้ตัวเอง
+​
+
+
+
+
+
+
+📊 Phase 4: Logging & History (ระบบบันทึกประวัติและตรวจสอบ)
+​เป้าหมาย: ทุกอย่างที่เกิดขึ้นในระบบต้องมีหลักฐานยืนยัน
+
+​[ ] [History] API ดึงประวัติธุรกรรม: สร้าง Endpoint /api/transactions/history เพื่อให้ผู้ใช้ดูรายการเดินบัญชี (Statement) ของตัวเอง (ควรทำระบบ Pagination เพื่อแบ่งหน้าข้อมูลด้วย)
+
+​[ ] [Log] เขียน Application Logging: ใช้ SLF4J / Logback (ติดมากับ Spring) ในการบันทึก Log ลงในระบบเมื่อเกิดธุรกรรมสำคัญ หรือเมื่อเกิด Error เพื่อใช้ในการ Audit ย้อนหลัง
+
+
+
+
+
+​⚡ Phase 5: Advanced & Optimization (ขั้นแอดวานซ์เพื่อความสมบูรณ์)
+​เป้าหมาย: ยกระดับโปรเจคให้ทนทานต่อการใช้งานจริง
+​[ ] [Concurrency] ป้องกันการกดโอนรัวๆ (Race Condition):
+​ฝึกใช้ Pessimistic Locking (@Lock(LockModeType.PESSIMISTIC_WRITE)) ใน JPA ตอนที่ดึงข้อมูล Wallet เพื่อล็อก Row นั้นในฐานข้อมูลชั่วคราวขณะกำลังคำนวณเงิน ป้องกันปัญหาผู้ใช้กดโอนเงินพร้อมกัน 2 ครั้งในเสี้ยววินาทีแล้วเงินตัดเกิน
+​[ ] [API Testing] ทดสอบด้วย Postman: เขียน Integration Test จำลองสถานการณ์ต่างๆ เช่น ลองโอนเงินเกินบัญชี, ลองโอนโดยไม่ใส่ Token เพื่อดูว่าระบบตอบกลับมาถูกต้องไหม
+
+
+
+
+​🎨 Phase 6: Frontend Integration (เชื่อมต่อหน้าบ้าน)
+​เป้าหมาย: สร้าง UI ให้ผู้ใช้งานเห็นภาพ
+​[ ] [Frontend] พัฒนาหน้าจอด้วย React / Tailwind:
+​หน้า Login / Register
+​หน้า Dashboard แสดงยอดเงินคงเหลือ และปุ่มโอนเงิน
+​หน้าตารางแสดงประวัติ Transaction ล่าสุด
+​[ ] [API Connect] เชื่อมต่อ Axios: ผูกฟังก์ชันหน้าบ้านเข้ากับ API Spring Boot ที่ทำไว้ (อย่าลืมจัดการเรื่อง CORS ใน Spring Boot ด้วยนะครับ)
+​
+
+💡 คำแนะนำเพิ่มเติมสำหรับการทำพอร์ต:
+หากทำโปรเจคนี้สำเร็จ ลองเขียนลงใน GitHub Readme อธิบายสั้นๆ ว่าคุณจัดการกับปัญหา "เงินหายระหว่างโอน" อย่างไร (เล่าเรื่อง @Transactional) และป้องกัน "การกดโอนพร้อมกัน" อย่างไร (เล่าเรื่อง Locking) เพียงเท่านี้โปรเจคนี้จะดูเป็นระดับ Senior ขึ้นมาทันทีครับ
+
+สิ่งที่ต้องทำหลังจากจบโปรเจค
+1. ต้องอธิบายโค้ดแต่ละไฟล์ว่ามันทำงานอย่างไร
+2. อธิบายตัว Library ที่ใช้
+3. อธิบาย Taiwindcss
+4. บอกขั้นตอนการทำว่าต้องทำอะไรบ้างตั้งแต่ต้นจนจบ
+5. ตอบคำถาม
+    5.1 จัดการกับปัญหาเงินหาระหว่างทางอย่างไร
+    5.2 จัดการเรื่องของการกดโอนพร้อมกันได้อย่างไร
