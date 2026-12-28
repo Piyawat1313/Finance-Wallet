@@ -5,6 +5,7 @@ import io.jsonwebtoken.*;
 import java.security.Key;
 import java.util.Date;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import io.jsonwebtoken.Jwts;
@@ -13,12 +14,13 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtil {
     //Secret ตัวเอง
-    private final String SECRET = "your_secret_key_your_secret_key_your_secret_key";
+    @Value("${jwt.secret}")
+    private  String secret;
     private final long EXPIRE_MS = 86400000; //1day
 
 
     private Key getKey() {
-        return Keys.hmacShaKeyFor(SECRET.getBytes());
+        return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
 

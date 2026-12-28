@@ -1,0 +1,21 @@
+services: 
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: wallet_db
+      MYSQL_USER: wallet
+      MYSQL_PASSWORD: wallet1234
+      MYSQL_ROOT_PASSWORD: root1234
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uwallet -pwallet1234"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql-data:

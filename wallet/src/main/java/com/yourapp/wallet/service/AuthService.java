@@ -14,6 +14,7 @@ import com.yourapp.wallet.repository.UserRepository;
 import com.yourapp.wallet.repository.WalletRepository;
 import com.yourapp.wallet.security.JwtUtil;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -29,6 +30,7 @@ public class AuthService {
 
 
     // method Register
+    @Transactional
     public void register(RegisterRequest req){
         
         // username ซ้ำหรือไม่
@@ -57,15 +59,10 @@ public class AuthService {
     // ส่ง Token กลับไป
      public TokenResponse login(LoginRequest req){
 
-        System.out.println(">>> LOGIN called with username: " + req.getUsername());
-
         // หา User จาก username
         User user = userRepo.findByUsername(req.getUsername())
         .orElseThrow(() -> new RuntimeException("ไม่พบ User"));
 
-        System.out.println(">>> Found user: " + user.getUsername() + ", Role: " + user.getRole());
-        System.out.println(">>> Hash in DB: " + user.getPasswordHash());
-        System.out.println(">>> Password Match: " + passwordEncoder.matches(req.getPassword(), user.getPasswordHash()));
 
         // ตรวจรหัสผ่าน
         if(!passwordEncoder.matches(req.getPassword(), user.getPasswordHash())){
@@ -74,7 +71,6 @@ public class AuthService {
 
         // สร้าง Token แล้วส่งกลับ
         String token = jwtUtil.generateToken(user.getUsername());
-        System.out.println(">>>Token: " + token);
         return new TokenResponse(token);
 
      }

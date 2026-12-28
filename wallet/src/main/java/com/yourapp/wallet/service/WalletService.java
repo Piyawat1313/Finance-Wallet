@@ -82,7 +82,7 @@ public class WalletService {
 
         if(fromWallet.getId().equals(toWalletId)) throw new IllegalArgumentException("ไม่สามารถโอนเงินปลายทางได้");
 
-        Wallet toWallet = walletRepository.findByUserIdWithLock(toWalletId).orElseThrow(() -> new RuntimeException("ไม่พบกระเป๋าเงินปลายทาง"));
+        Wallet toWallet = walletRepository.fintByIdWithLock(toWalletId).orElseThrow(() -> new RuntimeException("ไม่พบกระเป๋าเงินปลายทาง"));
 
         if(fromWallet.getBalance().compareTo(amount) < 0) throw new IllegalArgumentException("ยอดเงินไม่เพียงพอ");
 
