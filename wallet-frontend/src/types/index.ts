@@ -26,7 +26,7 @@ export interface Transaction {
     amount: number;
     type: TransactionType;
     status: TransactionStatus;
-    createAt: string;
+    createdAt: string;
     description?: string;
 }
 

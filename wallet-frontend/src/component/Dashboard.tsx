@@ -229,7 +229,7 @@ export default function Dashboard(){
                                                 </p>
 
                                                 <p className="text-xs text-slate-400">
-                                                    {new Date(tx.createAt).toLocaleString('th-TH')}
+                                                    {new Date(tx.createdAt).toLocaleString('th-TH')}
                                                 </p>
                                             </div>
                                         </div>
